@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#174c37">
+<link rel="manifest" href="manifest.json">
+<title>KHODIYAR SALES</title>
+<style>
+:root{--green:#174c37;--green2:#21845b;--bg:#f3f6f4;--card:#fff;--ink:#17251e;--muted:#68776f;--line:#e1e9e4;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Gujarati",sans-serif}
+header{background:var(--green);color:white;padding:18px 16px 20px;border-radius:0 0 22px 22px}
+.brand{font-weight:850;font-size:22px;letter-spacing:.4px}.sub{font-size:12px;opacity:.85;margin-top:3px}
+main{max-width:760px;margin:auto;padding:14px 14px 90px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.stat,.panel,.tile{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:21px;margin-top:5px}
+h2{font-size:17px;margin:18px 2px 10px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{display:flex;align-items:center;gap:11px;text-align:left;font-weight:700;color:var(--ink);font-size:14px;min-height:70px}
+.ico{width:38px;height:38px;border-radius:12px;background:#e8f3ed;display:grid;place-items:center;font-size:20px}
+button{border:0;border-radius:12px;padding:12px 14px;background:var(--green2);color:white;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:#e8f1ec;color:var(--green)}button.danger{background:#fff0ef;color:var(--red)}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:4}
+nav button{background:transparent;color:var(--muted);padding:7px 9px;font-size:11px;display:flex;flex-direction:column;gap:3px;align-items:center}
+nav button.active{color:var(--green);background:#eaf3ee}nav span{font-size:18px}
+label{display:block;font-size:13px;font-weight:650;margin:11px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #ccd8d0;border-radius:10px;background:white;font:inherit;font-size:15px;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.item{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.item:last-child{border-bottom:0}.muted{color:var(--muted);font-size:12px}.amount{font-weight:800;white-space:nowrap}
+.hidden{display:none!important}.empty{color:var(--muted);text-align:center;padding:22px 8px;font-size:14px}
+.notice{background:#fff8e6;border:1px solid #f1dfaa;padding:11px;border-radius:12px;font-size:12px;line-height:1.5;color:#684d12}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pagehead h2{margin:12px 0}
+@media(min-width:600px){.tiles{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">KHODIYAR SALES</div><div class="sub">બહિયલ • કરિયાણા અને કપાસ ખોળના વેપારી</div></header>
+<main>
+<section id="home">
+ <div class="cards">
+  <div class="stat"><small>આજનું વેચાણ</small><strong id="todaySales">₹0</strong></div>
+  <div class="stat"><small>આજની ખરીદી</small><strong id="todayPurchase">₹0</strong></div>
+  <div class="stat"><small>ગ્રાહકો પાસેથી લેવાના</small><strong id="receivable">₹0</strong></div>
+  <div class="stat"><small>કુલ રોકડ બેલેન્સ*</small><strong id="cashBalance">₹0</strong></div>
+ </div>
+ <h2>મુખ્ય કામ</h2>
+ <div class="tiles">
+  <button class="tile" onclick="show('sales')"><span class="ico">🛒</span> વેચાણ એન્ટ્રી</button>
+  <button class="tile" onclick="show('purchase')"><span class="ico">🚚</span> ખરીદી એન્ટ્રી</button>
+  <button class="tile" onclick="show('stock')"><span class="ico">📦</span> સ્ટોક</button>
+  <button class="tile" onclick="show('customers')"><span class="ico">👥</span> ગ્રાહક હિસાબ</button>
+  <button class="tile" onclick="show('cash')"><span class="ico">💵</span> રોકડ / બેંક</button>
+  <button class="tile" onclick="show('reports')"><span class="ico">📊</span> રિપોર્ટ</button>
+ </div>
+ <h2>તાજેતરની એન્ટ્રીઓ</h2><div class="panel" id="recent"></div>
+ <p class="notice">*આ પ્રારંભિક વર્ઝન છે. ડેટા આ મોબાઇલના બ્રાઉઝરમાં જ સાચવાય છે. એપનો ડેટા નિયમિત Backup કરો. બીજા મોબાઇલ સાથે આપમેળે શેર થતો નથી.</p>
+</section>
+
+<section id="sales" class="hidden">
+ <div class="pagehead"><h2>વેચાણ એન્ટ્રી</h2><button class="secondary" onclick="show('home')">← પાછા</button></div>
+ <div class="panel">
+  <label>તારીખ</label><input id="sDate" type="date">
+  <label>ગ્રાહકનું નામ</label><input id="sCustomer" list="customerList" placeholder="ગ્રાહકનું નામ">
+  <datalist id="customerList"></datalist>
+  <label>માલનું નામ</label><input id="sProduct" list="productList" placeholder="જેમ કે કપાસ ખોળ">
+  <datalist id="productList"></datalist>
+  <div class="row"><div><label>જથ્થો</label><input id="sQty" type="number" min="0" step="0.01" placeholder="0"></div><div><label>એકમ</label><select id="sUnit"><option>KG</option><option>બોરી</option><option>નંગ</option></select></div></div>
+  <div class="row"><div><label>ભાવ (₹)</label><input id="sRate" type="number" min="0" step="0.01" placeholder="0"></div><div><label>મળેલ રકમ (₹)</label><input id="sPaid" type="number" min="0" step="0.01" placeholder="0"></div></div>
+  <label>પેમેન્ટ પ્રકાર</label><select id="sPayType"><option>રોકડ</option><option>બેંક / UPI</option><option>ઉધાર</option></select>
+  <div class="item"><span>કુલ બિલ</span><strong id="sTotal">₹0</strong></div>
+  <div class="actions"><button onclick="addSale()">વેચાણ સાચવો</button></div>
+ </div>
+</section>
+
+<section id="purchase" class="hidden">
+ <div class="pagehead"><h2>ખરીદી એન્ટ્રી</h2><button class="secondary" onclick="show('home')">← પાછા</button></div>
+ <div class="panel">
+  <label>તારીખ</label><input id="pDate" type="date">
+  <label>સપ્લાયરનું નામ</label><input id="pSupplier" placeholder="સપ્લાયરનું નામ">
+  <label>માલનું નામ</label><input id="pProduct" list="productList" placeholder="માલનું નામ">
+  <div class="row"><div><label>જથ્થો</label><input id="pQty" type="number" min="0" step="0.01"></div><div><label>એકમ</label><select id="pUnit"><option>KG</option><option>બોરી</option><option>નંગ</option></select></div></div>
+  <div class="row"><div><label>ખરીદી ભાવ (₹)</label><input id="pRate" type="number" min="0" step="0.01"></div><div><label>ચૂકવેલ રકમ (₹)</label><input id="pPaid" type="number" min="0" step="0.01"></div></div>
+  <label>પેમેન્ટ પ્રકાર</label><select id="pPayType"><option>રોકડ</option><option>બેંક / UPI</option><option>ઉધાર</option></select>
+  <div class="item"><span>કુલ ખરીદી</span><strong id="pTotal">₹0</strong></div>
+  <div class="actions"><button onclick="addPurchase()">ખરીદી સાચવો</button></div>
+ </div>
+</section>
+
+<section id="stock" class="hidden">
+ <div class="pagehead"><h2>સ્ટોક</h2><button class="secondary" onclick="show('home')">← પાછા</button></div>
+ <div class="panel"><label>નવો માલ ઉમેરો</label><div class="row"><input id="newProduct" placeholder="માલનું નામ"><select id="newUnit"><option>KG</option><option>બોરી</option><option>નંગ</option></select></div><div class="actions"><button onclick="addProduct()">માલ ઉમેરો</button></div></div>
+ <div class="panel" style="margin-top:10px"><div id="stockList"></div></div>
+</section>
+
+<section id="customers" class="hidden">
+ <div class="pagehead"><h2>ગ્રાહક હિસાબ</h2><button class="secondary" onclick="show('home')">← પાછા</button></div>
+ <div class="panel"><label>નવો ગ્રાહક</label><input id="newCustomer" placeholder="ગ્રાહકનું નામ"><div class="actions"><button onclick="addCustomer()">ગ્રાહક ઉમેરો</button></div></div>
+ <div class="panel" style="margin-top:10px"><div id="customerLedger"></div></div>
+</section>
+
+<section id="cash" class="hidden">
+ <div class="pagehead"><h2>રોકડ / બેંક</h2><button class="secondary" onclick="show('home')">← પાછા</button></div>
+ <div class="panel"><div class="row"><div class="stat"><small>રોકડ આવક/જાવક નેટ</small><strong id="cashNet">₹0</strong></div><div class="stat"><small>બેંક / UPI નેટ</small><strong id="bankNet">₹0</strong></div></div>
+ <label>નવી એન્ટ્રી</label><select id="cType"><option value="in">જમા / આવક</option><option value="out">ઉપાડ / ખર્ચ</option></select>
+ <div class="row"><div><label>રકમ (₹)</label><input id="cAmount" type="number" min="1"></div><div><label>માધ્યમ</label><select id="cMode"><option>રોકડ</option><option>બેંક / UPI</option></select></div></div>
+ <label>વિગત</label><input id="cNote" placeholder="વિગત લખો">
+ <div class="actions"><button onclick="addCash()">એન્ટ્રી સાચવો</button></div></div>
+ <div class="panel" style="margin-top:10px" id="cashList"></div>
+</section>
+
+<section id="reports" class="hidden">
+ <div class="pagehead"><h2>રિપોર્ટ અને બેકઅપ</h2><button class="secondary" onclick="show('home')">← પાછા</button></div>
+ <div class="panel"><div id="reportSummary"></div><div class="actions"><button onclick="exportBackup()">Backup ડાઉનલોડ</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">Backup પાછો લાવો</button><input id="restoreFile" type="file" accept="application/json" class="hidden" onchange="restoreBackup(event)"></div><div class="actions"><button class="secondary" onclick="exportCSV()">એન્ટ્રીઓ CSV માં ડાઉનલોડ</button></div></div>
+ <p class="notice" style="margin-top:10px">મહત્વપૂર્ણ: બ્રાઉઝરનો ડેટા સાફ કરશો અથવા ફોન બદલશો તો એન્ટ્રીઓ ગુમાઈ શકે છે. Backup રાખવો જરૂરી છે.</p>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="show('home')"><span>🏠</span>હોમ</button>
+<button data-page="sales" onclick="show('sales')"><span>🛒</span>વેચાણ</button>
+<button data-page="purchase" onclick="show('purchase')"><span>🚚</span>ખરીદી</button>
+<button data-page="stock" onclick="show('stock')"><span>📦</span>સ્ટોક</button>
+<button data-page="reports" onclick="show('reports')"><span>📊</span>રિપોર્ટ</button>
+</nav>
+<script>
+const KEY='khodiyarSalesV1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{products:[],customers:[],sales:[],purchases:[],cash:[]};
+const $=id=>document.getElementById(id), money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));refresh();}
+function show(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));refresh();}
+function total(q,r){return (Number(q)||0)*(Number(r)||0)}
+function initDates(){['sDate','pDate'].forEach(id=>$(id).value=today())}
+function addProduct(){let n=$('newProduct').value.trim(),u=$('newUnit').value;if(!n)return alert('માલનું નામ લખો');if(!db.products.some(p=>p.name.toLowerCase()===n.toLowerCase()))db.products.push({name:n,unit:u});$('newProduct').value='';save();}
+function addCustomer(){let n=$('newCustomer').value.trim();if(!n)return alert('ગ્રાહકનું નામ લખો');if(!db.customers.includes(n))db.customers.push(n);$('newCustomer').value='';save();}
+function addSale(){let customer=$('sCustomer').value.trim(),product=$('sProduct').value.trim(),qty=+$('sQty').value,rate=+$('sRate').value,paid=+$('sPaid').value,unit=$('sUnit').value,pay=$('sPayType').value,date=$('sDate').value;if(!product||qty<=0||rate<0)return alert('માલ, જથ્થો અને ભાવ બરાબર ભરો');let amount=total(qty,rate);db.sales.push({date,customer,product,qty,unit,rate,amount,paid:Math.min(paid,amount),pay});if(customer&&!db.customers.includes(customer))db.customers.push(customer);if(!db.products.some(p=>p.name===product))db.products.push({name:product,unit});save();['sCustomer','sProduct','sQty','sRate','sPaid'].forEach(id=>$(id).value='');$('sTotal').textContent='₹0';alert('વેચાણ સાચવાયું');show('home');}
+function addPurchase(){let supplier=$('pSupplier').value.trim(),product=$('pProduct').value.trim(),qty=+$('pQty').value,rate=+$('pRate').value,paid=+$('pPaid').value,unit=$('pUnit').value,pay=$('pPayType').value,date=$('pDate').value;if(!product||qty<=0||rate<0)return alert('માલ, જથ્થો અને ભાવ બરાબર ભરો');let amount=total(qty,rate);db.purchases.push({date,supplier,product,qty,unit,rate,amount,paid:Math.min(paid,amount),pay});if(!db.products.some(p=>p.name===product))db.products.push({name:product,unit});save();['pSupplier','pProduct','pQty','pRate','pPaid'].forEach(id=>$(id).value='');$('pTotal').textContent='₹0';alert('ખરીદી સાચવાઈ');show('home');}
+function addCash(){let amount=+$('cAmount').value;if(amount<=0)return alert('રકમ લખો');db.cash.push({date:today(),type:$('cType').value,amount,mode:$('cMode').value,note:$('cNote').value.trim()});$('cAmount').value='';$('cNote').value='';save();alert('એન્ટ્રી સાચવાઈ');}
+function stockFor(name,unit){let p=db.purchases.filter(x=>x.product===name&&x.unit===unit).reduce((a,x)=>a+x.qty,0),s=db.sales.filter(x=>x.product===name&&x.unit===unit).reduce((a,x)=>a+x.qty,0);return p-s;}
+function balCustomer(name){let s=db.sales.filter(x=>x.customer===name).reduce((a,x)=>a+x.amount-x.paid,0);return s;}
+function refresh(){
+ let ds=db.sales.filter(x=>x.date===today()).reduce((a,x)=>a+x.amount,0),dp=db.purchases.filter(x=>x.date===today()).reduce((a,x)=>a+x.amount,0);
+ $('todaySales').textContent=money(ds);$('todayPurchase').textContent=money(dp);$('receivable').textContent=money(db.customers.reduce((a,n)=>a+balCustomer(n),0));
+ let cash=db.cash.filter(x=>x.mode==='રોકડ').reduce((a,x)=>a+(x.type==='in'?x.amount:-x.amount),0)+db.sales.filter(x=>x.pay==='રોકડ').reduce((a,x)=>a+x.paid,0)-db.purchases.filter(x=>x.pay==='રોકડ').reduce((a,x)=>a+x.paid,0);
+ $('cashBalance').textContent=money(cash);
+ $('recent').innerHTML=[...db.sales.map(x=>({...x,kind:'વેચાણ'})),...db.purchases.map(x=>({...x,kind:'ખરીદી'}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(x=>`<div class="item"><span>${x.kind} • ${esc(x.product)}<div class="muted">${x.date} • ${esc(x.customer||x.supplier||'')}</div></span><b>${money(x.amount)}</b></div>`).join('')||'<div class="empty">હજુ કોઈ એન્ટ્રી નથી</div>';
+ $('productList').innerHTML=db.products.map(x=>`<option value="${esc(x.name)}">`).join('');$('customerList').innerHTML=db.customers.map(x=>`<option value="${esc(x)}">`).join('');
+ $('stockList').innerHTML=db.products.map(p=>`<div class="item"><span>${esc(p.name)}<div class="muted">${p.unit}</div></span><b>${stockFor(p.name,p.unit).toLocaleString('en-IN')} ${p.unit}</b></div>`).join('')||'<div class="empty">હજુ માલ ઉમેર્યો નથી</div>';
+ $('customerLedger').innerHTML=db.customers.map(n=>`<div class="item"><span>${esc(n)}<div class="muted">કુલ બાકી</div></span><b>${money(balCustomer(n))}</b></div>`).join('')||'<div class="empty">હજુ ગ્રાહક ઉમેર્યો નથી</div>';
+ let cn=db.cash.filter(x=>x.mode==='રોકડ').reduce((a,x)=>a+(x.type==='in'?x.amount:-x.amount),0),bn=db.cash.filter(x=>x.mode!=='રોકડ').reduce((a,x)=>a+(x.type==='in'?x.amount:-x.amount),0);
+ $('cashNet').textContent=money(cn);$('bankNet').textContent=money(bn);
+ $('cashList').innerHTML=db.cash.slice().reverse().map(x=>`<div class="item"><span>${esc(x.note||x.mode)}<div class="muted">${x.date} • ${x.type==='in'?'આવક':'જાવક'}</div></span><b>${money(x.amount)}</b></div>`).join('')||'<div class="empty">હજુ એન્ટ્રી નથી</div>';
+ $('reportSummary').innerHTML=`<div class="item"><span>કુલ વેચાણ</span><b>${money(db.sales.reduce((a,x)=>a+x.amount,0))}</b></div><div class="item"><span>કુલ ખરીદી</span><b>${money(db.purchases.reduce((a,x)=>a+x.amount,0))}</b></div><div class="item"><span>કુલ વેચાણ એન્ટ્રી</span><b>${db.sales.length}</b></div><div class="item"><span>કુલ ખરીદી એન્ટ્રી</span><b>${db.purchases.length}</b></div>`;
+ updateTotals();
+}
+function updateTotals(){$('sTotal').textContent=money(total($('sQty').value,$('sRate').value));$('pTotal').textContent=money(total($('pQty').value,$('pRate').value));}
+['sQty','sRate'].forEach(id=>$(id).addEventListener('input',updateTotals));['pQty','pRate'].forEach(id=>$(id).addEventListener('input',updateTotals));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function exportBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Khodiyar-Sales-Backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.sales||!d.purchases||!d.products)throw 0;db=d;save();alert('Backup પાછો લાવવામાં આવ્યો');}catch(_){alert('આ Backup ફાઇલ યોગ્ય નથી');}};r.readAsText(f);}
+function exportCSV(){let rows=[['પ્રકાર','તારીખ','નામ','માલ','જથ્થો','એકમ','ભાવ','કુલ','મળેલ/ચૂકવેલ'],...db.sales.map(x=>['વેચાણ',x.date,x.customer,x.product,x.qty,x.unit,x.rate,x.amount,x.paid]),...db.purchases.map(x=>['ખરીદી',x.date,x.supplier,x.product,x.qty,x.unit,x.rate,x.amount,x.paid])];let csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Khodiyar-Sales-Entries-'+today()+'.csv';a.click();URL.revokeObjectURL(a.href);}
+initDates();refresh();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
