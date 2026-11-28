@@ -1,0 +1,9 @@
+{
+  "name": "KHODIYAR SALES",
+  "short_name": "Khodiyar Sales",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6f4",
+  "theme_color": "#174c37",
+  "lang": "gu"
+}
